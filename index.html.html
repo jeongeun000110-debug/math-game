@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>단비의 인생 점수 - 수학의 심판</title>
+<style>
+/* 기본 리셋 및 폰트 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #0b0f19; color: #f8fafc; min-height: 100vh; line-height: 1.6; }
+
+/* 네비게이션바 */
+.nav { background: rgba(11, 15, 25, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid #1e293b; padding: 12px 24px; display: flex; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; justify-content: center;}
+.nb { background: transparent; border: 1px solid #334155; color: #94a3b8; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: 500; transition: all 0.2s; }
+.nb:hover { border-color: #fbbf24; color: #fbbf24; }
+.nb.on { background: rgba(251, 191, 36, 0.15); border-color: #fbbf24; color: #fbbf24; font-weight: 700; }
+
+/* 페이지 컨테이너 */
+.app { max-width: 900px; margin: 0 auto; padding-bottom: 60px; }
+.pg { display: none; padding: 32px 20px; animation: fadeIn 0.5s ease; }
+.pg.on { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+/* 타이포그래피 */
+.sec-title { font-size: 32px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; letter-spacing: -0.5px; }
+.sec-sub { font-size: 16px; color: #94a3b8; margin-bottom: 32px; }
+
+/* 카드 UI */
+.card { background: #161e2e; border: 1px solid #1e293b; border-radius: 16px; padding: 28px; margin-bottom: 24px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); }
+.card-sm { background: #161e2e; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; text-align: center; }
+
+/* 버튼 */
+.btn-gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; border: none; border-radius: 8px; padding: 14px 28px; font-weight: 800; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(245, 158, 11, 0.2); }
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(245, 158, 11, 0.4); }
+.btn-gold:disabled { background: #64748b; color: #94a3b8; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-out { background: transparent; border: 1px solid #fbbf24; color: #fbbf24; border-radius: 8px; padding: 14px 24px; font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s; }
+.btn-out:hover { background: rgba(251, 191, 36, 0.1); }
+.btn-red { background: rgba(153, 27, 27, 0.2); border: 1px solid #991b1b; color: #fca5a5; border-radius: 8px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.btn-blue { background: rgba(30, 58, 138, 0.2); border: 1px solid #1d4ed8; color: #93c5fd; border-radius: 8px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* 피드백 메시지 */
+.feedback { border-radius: 8px; padding: 16px; font-size: 16px; margin-top: 16px; display: none; font-weight: 600; }
+.fb-ok { background: rgba(22, 101, 52, 0.2); border: 1px solid #166534; color: #4ade80; display: block !important; }
+.fb-ng { background: rgba(153, 27, 27, 0.2); border: 1px solid #991b1b; color: #f87171; display: block !important; }
+.fb-tip { background: rgba(217, 119, 6, 0.2); border: 1px solid #b45309; color: #fbbf24; display: block !important; }
+
+/* 대화창 UI */
+.speech-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 24px; }
+.char-circle { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
+.angel-c { background: #1e3a8a; border: 2px solid #3b82f6; }
+.devil-c { background: #450a0a; border: 2px solid #ef4444; }
+.bubble { flex: 1; border-radius: 16px; padding: 18px 24px; font-size: 16px; line-height: 1.7; }
+.angel-b { background: #161e2e; border: 1px solid #3b82f6; color: #e2e8f0; border-top-left-radius: 4px; }
+.devil-b { background: #161e2e; border: 1px solid #ef4444; color: #e2e8f0; border-top-left-radius: 4px; }
+.bubble-name { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.angel-n { color: #60a5fa; }
+.devil-n { color: #f87171; }
+
+/* 입력창 */
+.blank-input { background: transparent; border: none; border-bottom: 2px solid #fbbf24; color: #fbbf24; padding: 4px 8px; font-size: 18px; text-align: center; width: 80px; font-weight: 800; }
+.blank-input:focus { outline: none; background: rgba(251, 191, 36, 0.1); }
+.blank-text { background: #0b0f19; border: 1px solid #334155; color: #f8fafc; padding: 14px; font-size: 15px; border-radius: 8px; width: 100%; resize: none; margin-top: 8px; font-family: inherit; }
+.blank-text:focus { outline: none; border-color: #fbbf24; }
+
+/* 저울 및 테이블 */
+.scale-status { font-size: 15px; text-align: center; padding: 8px 24px; border-radius: 24px; display: inline-block; margin: 8px auto; font-weight: 700; }
+.st-balanced { background: rgba(22, 101, 52, 0.3); color: #4ade80; border: 1px solid #166534; }
+.st-tilt { background: rgba(153, 27, 27, 0.3); color: #f87171; border: 1px solid #991b1b; }
+
+.eq-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.eq-table th { background: rgba(251, 191, 36, 0.1); color: #fbbf24; padding: 14px; text-align: left; border-bottom: 2px solid #fbbf24; }
+.eq-table td { padding: 16px 14px; border-bottom: 1px solid #1e293b; vertical-align: middle; }
+.eq-input { background: #0b0f19; border: 1px solid #334155; color: #fbbf24; padding: 12px; font-size: 18px; font-family: 'Cambria Math', Georgia, serif; border-radius: 6px; width: 100%; text-align: center; font-weight: bold; letter-spacing: 2px;}
+.eq-input:focus { outline: none; border-color: #fbbf24; }
+
+/* 진행도 바 */
+.progress-bar { background: #1e293b; border-radius: 10px; height: 10px; margin: 8px 0 32px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f59e0b); transition: width 0.4s ease; }
+
+/* 도입부 그리드 레이아웃 */
+.intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: stretch; margin-bottom: 40px; }
+@media (max-width: 768px) { .intro-grid { grid-template-columns: 1fr; } }
+
+/* 순수 CSS 황금 저울 디자인 (이미지 대체) */
+.css-scale-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 350px;
+    background: radial-gradient(circle at center, #1e293b 0%, #0b0f19 80%);
+    border-radius: 16px;
+    border: 2px solid #fbbf24;
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.8), 0 0 20px rgba(251, 191, 36, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+.css-scale { position: relative; width: 200px; height: 180px; z-index: 10; margin-top: 20px;}
+.css-scale-base { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 16px; background: linear-gradient(to bottom, #d97706, #92400e); border-radius: 8px 8px 4px 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+.css-scale-pillar { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: 16px; height: 120px; background: linear-gradient(to right, #b45309, #fcd34d, #b45309); }
+.css-scale-beam { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); width: 180px; height: 10px; background: linear-gradient(to bottom, #fcd34d, #d97706); border-radius: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+.css-scale-pan { position: absolute; top: 44px; width: 50px; height: 50px; border-bottom: 6px solid #fbbf24; border-left: 2px solid #fbbf24; border-right: 2px solid #fbbf24; border-radius: 0 0 25px 25px; box-shadow: inset 0 -5px 10px rgba(217, 119, 6, 0.5); }
+.css-scale-rope { position: absolute; top: 44px; width: 2px; height: 30px; background: #94a3b8; }
+.pan-left { left: 5px; }
+.pan-right { right: 5px; }
+.rope-left-1 { left: 5px; transform: rotate(-20deg); transform-origin: top; }
+.rope-left-2 { left: 53px; transform: rotate(20deg); transform-origin: top; }
+.rope-right-1 { right: 53px; transform: rotate(-20deg); transform-origin: top; }
+.rope-right-2 { right: 5px; transform: rotate(20deg); transform-origin: top; }
+.css-glow { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: 80px; height: 80px; background: rgba(251, 191, 36, 0.3); filter: blur(25px); border-radius: 50%; animation: pulse 2.5s infinite alternate; z-index: 1;}
+
+@keyframes pulse { 0% { opacity: 0.4; transform: translateX(-50%) scale(1); } 100% { opacity: 0.8; transform: translateX(-50%) scale(1.4); } }
+
+/* 수학 토큰 (배지 스타일) */
+.math-tok { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 800; margin: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.4); letter-spacing: 0.5px; }
+.tok-b { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+.tok-s { background: rgba(100, 116, 139, 0.2); border: 1px solid #64748b; color: #cbd5e1; }
+.tok-x { background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6; color: #93c5fd; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button class="nb on" onclick="goPage('intro')">🏰 01. 도입</button>
+  <button class="nb" onclick="goPage('lab')">🔬 02. 저울실험</button>
+  <button class="nb" onclick="goPage('concept')">⚖️ 03. 등식의 성질</button>
+  <button class="nb" onclick="goPage('story')">💬 04. 영혼의 담판</button>
+  <button class="nb" onclick="goPage('mission')">⚔️ 05. 미션 보고</button>
+  <button class="nb" onclick="goPage('quiz')">📝 06. 최종 확인</button>
+</div>
+
+<div class="app">
+  <!-- ══ 도입 ══ -->
+  <div id="pg-intro" class="pg on">
+    <div style="font-size: 14px; color: #94a3b8; letter-spacing: 2px; margin-bottom: 8px;">THE MATHEMATICAL JUDGMENT</div>
+    <div class="sec-title" style="font-size: 42px; margin-bottom: 40px;">단비의 인생 점수</div>
+    
+    <div class="intro-grid">
+      <!-- 왼쪽 텍스트 (시나리오 원문 반영) -->
+      <div style="display: flex; flex-direction: column; justify-content: center;">
+        <div style="background: rgba(30, 41, 59, 0.6); padding: 24px; border-radius: 16px; border-left: 4px solid #3b82f6; margin-bottom: 24px; font-size: 15px; color: #cbd5e1; line-height: 1.8; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+          <p style="margin-bottom: 12px;">천사와 악마의 팽팽한 경쟁으로 영혼 '단비'가 하늘에 계속 떠있자, 마침내 염라대왕이 나타나 호통을 쳤습니다.</p>
+          <p style="color: #fbbf24; font-weight: 800; font-size: 17px; margin-bottom: 12px;">"천국으로 갈지 지옥으로 갈지는 내가 결정하는 것인데 감히 내 허락도 없이 데려가려 하느냐!"</p>
+          <p style="margin-bottom: 12px;">사실 염라대왕은 매번 선악의 정도를 계산하는 일에 지쳐있었습니다. 그래서 이 기회에 그 귀찮은 일을 천사와 악마에게 시키기로 마음먹었습니다.</p>
+          <p style="color: #f87171; font-weight: 800; font-size: 18px; line-height: 1.5; margin-bottom: 12px;">"절대로 한순간도 저 저울이 한쪽으로 기울어서는 안 된다. 그 즉시 너희 모두는 지옥으로 떨어질 것이다."</p>
+          <p>처음 보는 저울에 당황한 천사와 악마는 그동안 싸웠던 사실도 잊고 머리를 맞대기 시작했습니다.</p>
+        </div>
+        
+        <!-- 데이터 전송을 위한 이름 입력칸 -->
+        <div style="margin-bottom: 24px; padding: 16px; background: rgba(251, 191, 36, 0.1); border-radius: 8px; border: 1px solid #fbbf24;">
+          <div style="font-size: 14px; color: #fbbf24; margin-bottom: 8px; font-weight: bold;">[필수] 선생님께 제출할 학번과 이름을 적어주세요.</div>
+          <input type="text" id="student-name" class="blank-text" style="margin-top: 0; border-color: #fbbf24; color: #fbbf24; font-size: 16px;" placeholder="예: 10101 이정은">
+        </div>
+
+        <button class="btn-gold" style="padding: 16px 32px;" onclick="goPage('lab')">운명의 저울 실험실 입장하기 →</button>
+      </div>
+      
+      <!-- 오른쪽 CSS 그래픽 (이미지 깨짐 현상 원천 차단!) -->
+      <div class="css-scale-container">
+        <div class="css-glow"></div>
+        <div class="css-scale">
+          <div class="css-scale-base"></div>
+          <div class="css-scale-pillar"></div>
+          <div class="css-scale-beam"></div>
+          
+          <div class="css-scale-rope rope-left-1"></div>
+          <div class="css-scale-rope rope-left-2"></div>
+          <div class="css-scale-pan pan-left"></div>
+          
+          <div class="css-scale-rope rope-right-1"></div>
+          <div class="css-scale-rope rope-right-2"></div>
+          <div class="css-scale-pan pan-right"></div>
+          
+          <!-- 저울 중앙 마크 -->
+          <div style="position:absolute; top:20px; left:50%; transform:translateX(-50%); font-size:28px; z-index:20;">⚖️</div>
+        </div>
+        <div style="margin-top: 24px; font-size: 22px; font-weight: 900; color: #fbbf24; letter-spacing: 4px; text-shadow: 0 4px 10px rgba(251,191,36,0.6); z-index: 20;">
+          운명의 저울
+        </div>
+      </div>
+    </div>
+    
+    <!-- 토큰 설명 -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+      <div class="card-sm">
+        <div class="math-tok tok-b" style="font-size: 20px; padding: 8px 16px; margin-bottom: 12px;">🎈 +1</div>
+        <div style="font-size: 16px; font-weight: 700; color: #fca5a5;">풍선 (양수)</div>
+        <div style="font-size: 14px; color: #94a3b8; margin-top: 4px;">저울을 올리는 선행</div>
+      </div>
+      <div class="card-sm">
+        <div class="math-tok tok-s" style="font-size: 20px; padding: 8px 16px; margin-bottom: 12px;">🪨 −1</div>
+        <div style="font-size: 16px; font-weight: 700; color: #cbd5e1;">돌멩이 (음수)</div>
+        <div style="font-size: 14px; color: #94a3b8; margin-top: 4px;">저울을 내리는 악행</div>
+      </div>
+      <div class="card-sm">
+        <div class="math-tok tok-x" style="font-size: 20px; padding: 8px 16px; margin-bottom: 12px;">💎 x</div>
+        <div style="font-size: 16px; font-weight: 700; color: #93c5fd;">단비 점수 (미지수)</div>
+        <div style="font-size: 14px; color: #94a3b8; margin-top: 4px;">우리가 찾아야 할 값</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 저울 실험실 ══ -->
+  <div id="pg-lab" class="pg">
+    <div class="sec-title">운명의 저울 실험실</div>
+    <div class="sec-sub">등식의 양변에 같은 조작을 가해보세요!</div>
+    
+    <div class="card" style="padding: 24px;">
+      <div style="font-size: 16px; color: #fbbf24; font-weight: 800; margin-bottom: 16px;">① 저울에 값 올리기</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 16px;">
+        <button class="btn-gold" style="padding: 10px 16px;" onclick="labAdd('balloon','L')">🎈 +1 (왼쪽)</button>
+        <button class="btn-out" style="padding: 10px 16px; border-color: #64748b; color:#cbd5e1;" onclick="labAdd('stone','L')">🪨 −1 (왼쪽)</button>
+        <button class="btn-blue" style="padding: 10px 16px;" onclick="labAdd('x','L')">💎 x (왼쪽)</button>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-gold" style="padding: 10px 16px;" onclick="labAdd('balloon','R')">🎈 +1 (오른쪽)</button>
+        <button class="btn-out" style="padding: 10px 16px; border-color: #64748b; color:#cbd5e1;" onclick="labAdd('stone','R')">🪨 −1 (오른쪽)</button>
+        <button class="btn-blue" style="padding: 10px 16px;" onclick="labAdd('x','R')">💎 x (오른쪽)</button>
+      </div>
+    </div>
+    
+    <div id="lab-scale-view" style="margin-bottom: 32px;"></div>
+    
+    <div class="card" style="padding: 24px;">
+      <div style="font-size: 16px; color: #fbbf24; font-weight: 800; margin-bottom: 16px;">② 등식의 성질 적용 (양변에 동시 적용!)</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+        <div>
+          <select id="lab-op" class="blank-text" style="font-size: 16px; margin-top: 0; background: #161e2e;">
+            <option value="+">+ 더하기</option>
+            <option value="-">− 빼기</option>
+            <option value="*">× 곱하기</option>
+            <option value="/">÷ 나누기</option>
+          </select>
+        </div>
+        <div>
+          <input id="lab-num" type="number" value="1" min="1" max="10" class="blank-text" style="margin-top: 0; text-align: center; background: #161e2e; font-weight: bold;">
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <button class="btn-gold" style="flex: 1;" onclick="labApply()">양변에 적용!</button>
+        <button class="btn-red" onclick="labReset()">저울 비우기</button>
+      </div>
+      <div id="lab-fb" class="feedback"></div>
+    </div>
+    
+    <div style="text-align: center; display: flex; gap: 16px; justify-content: center; margin-top: 32px;">
+      <button class="btn-out" onclick="goPage('intro')">← 이전</button>
+      <button class="btn-gold" onclick="goPage('concept')">개념 정리 →</button>
+    </div>
+  </div>
+
+  <!-- ══ 개념 ══ -->
+  <div id="pg-concept" class="pg">
+    <div class="sec-title">등식의 성질</div>
+    <div class="sec-sub">저울이 기울지 않기 위한 4가지 절대 법칙</div>
+    
+    <div class="card" style="border-left: 6px solid #fbbf24; border-radius: 8px 16px 16px 8px;">
+      <div style="font-size: 18px; color: #f8fafc; line-height: 1.6;">
+        <span style="color: #fbbf24; font-weight: 800;">핵심 원리:</span> 등식의 <span style="color: #fbbf24; text-decoration: underline;">양변에 똑같은 계산</span>을 해줘야 균형이 유지된다!
+      </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px;">
+      <div class="card-sm" style="text-align: left; display: flex; align-items: center; gap: 20px;">
+        <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(251, 191, 36, 0.15); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; flex-shrink: 0;">+</div>
+        <div>
+          <div style="font-weight: 800; color: #fbbf24; font-size: 18px;">덧셈 성질</div>
+          <div style="color: #cbd5e1; font-family: 'Cambria Math', Georgia, serif; font-size: 17px; margin-top: 4px; letter-spacing: 1px;">a = b 이면, a + c = b + c</div>
+        </div>
+      </div>
+      <div class="card-sm" style="text-align: left; display: flex; align-items: center; gap: 20px;">
+        <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(96, 165, 250, 0.15); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; flex-shrink: 0;">−</div>
+        <div>
+          <div style="font-weight: 800; color: #60a5fa; font-size: 18px;">뺄셈 성질</div>
+          <div style="color: #cbd5e1; font-family: 'Cambria Math', Georgia, serif; font-size: 17px; margin-top: 4px; letter-spacing: 1px;">a = b 이면, a − c = b − c</div>
+        </div>
+      </div>
+      <div class="card-sm" style="text-align: left; display: flex; align-items: center; gap: 20px;">
+        <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(74, 222, 128, 0.15); color: #4ade80; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; flex-shrink: 0;">×</div>
+        <div>
+          <div style="font-weight: 800; color: #4ade80; font-size: 18px;">곱셈 성질</div>
+          <div style="color: #cbd5e1; font-family: 'Cambria Math', Georgia, serif; font-size: 17px; margin-top: 4px; letter-spacing: 1px;">a = b 이면, a × c = b × c</div>
+        </div>
+      </div>
+      <div class="card-sm" style="text-align: left; display: flex; align-items: center; gap: 20px;">
+        <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(248, 113, 113, 0.15); color: #f87171; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; flex-shrink: 0;">÷</div>
+        <div>
+          <div style="font-weight: 800; color: #f87171; font-size: 18px;">나눗셈 성질</div>
+          <div style="color: #cbd5e1; font-family: 'Cambria Math', Georgia, serif; font-size: 17px; margin-top: 4px; letter-spacing: 1px;">a = b 이면, a ÷ c = b ÷ c (단, c ≠ 0)</div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="text-align: center; display: flex; gap: 16px; justify-content: center;">
+      <button class="btn-out" onclick="goPage('lab')">← 이전</button>
+      <button class="btn-gold" onclick="goPage('story')">상황극 보기 →</button>
+    </div>
+  </div>
+
+  <!-- ══ 스토리/대화 ══ -->
+  <div id="pg-story" class="pg">
+    <div class="sec-title">천사와 악마의 논쟁</div>
+    <div class="sec-sub">등식의 성질을 이용해 단비의 점수를 구하라!</div>
+    
+    <div class="card" style="border-color: #fbbf24;">
+      <div style="font-size: 15px; color: #94a3b8; margin-bottom: 12px; font-weight: bold;">현재 저울의 상태 ( x − 2 = 3 )</div>
+      
+      <div style="display: flex; justify-content: center; align-items: center; line-height: 2.2;">
+        <div style="flex: 1; text-align: right;">
+          <span class="math-tok tok-x">💎 x</span>
+          <span class="math-tok tok-s">🪨 -1</span>
+          <span class="math-tok tok-s">🪨 -1</span>
+        </div>
+        <div style="font-size: 24px; padding: 0 16px; flex-shrink: 0;">⚖️</div>
+        <div style="flex: 1; text-align: left;">
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="speech-row">
+      <div class="char-circle devil-c">😈</div>
+      <div class="bubble devil-b">
+        <div class="bubble-name devil-n">악마</div>
+        왼쪽에서 돌멩이만 치워 버리면 바로 알 수 있을 거 같은데?
+      </div>
+    </div>
+    <div class="speech-row">
+      <div class="char-circle angel-c">😇</div>
+      <div class="bubble angel-b">
+        <div class="bubble-name angel-n">천사</div>
+        그러면 저울은 기울어져 버려! 그럼 우린 지옥에 떨어진다고!<br>양변에 똑같이 행동해야지! (등식의 성질)
+      </div>
+    </div>
+    
+    <div class="speech-row">
+      <div class="char-circle devil-c">😈</div>
+      <div class="bubble devil-b">
+        <div class="bubble-name devil-n">악마</div>
+        그러면 왼쪽 돌멩이 2개를 없애기 위해... 
+        <div style="margin-top: 12px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 16px; border: 1px dashed #ef4444;">
+          <div style="font-size: 14px; color: #fca5a5; margin-bottom: 8px; font-weight: bold;">📝 악마의 아이디어를 상상해서 적어보세요:</div>
+          <textarea id="devil-idea" class="blank-text" rows="2" placeholder="저울의 균형을 유지하려면 양쪽에 어떻게 해야 할까?"></textarea>
+        </div>
+      </div>
+    </div>
+    
+    <div class="speech-row">
+      <div class="char-circle angel-c">😇</div>
+      <div class="bubble angel-b">
+        <div class="bubble-name angel-n">천사</div>
+        아하! 네 말대로 똑같이 하니까 균형이 유지되네! (덧셈 성질)<br><br>
+        그러면 단비의 점수는 <input id="blank-score" class="blank-input" placeholder="?"> 점이네!!!<br>
+        그럼 단비는 <input id="blank-dest" class="blank-input" style="width: 130px;" placeholder="천국/지옥"> 으로 가겠어!
+      </div>
+    </div>
+    
+    <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+      <button class="btn-out" onclick="checkDevilIdea()">악마 아이디어 확인</button>
+      <button class="btn-gold" onclick="checkBlanks()">최종 정답 확인</button>
+    </div>
+    <div id="devil-result" class="feedback"></div>
+    <div id="blank-result" class="feedback"></div>
+    
+    <div style="text-align: center; margin-top: 32px; display: flex; gap: 16px; justify-content: center;">
+      <button class="btn-out" onclick="goPage('concept')">← 이전</button>
+      <button class="btn-gold" onclick="goPage('mission')">미션 시작 →</button>
+    </div>
+  </div>
+
+  <!-- ══ 미션 ══ -->
+  <div id="pg-mission" class="pg">
+    <div class="sec-title">염라대왕의 미션</div>
+    <div class="sec-sub">"앞으로는 문자를 사용하여 식으로 정리해 오너라!"</div>
+    
+    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+      <span style="color: #94a3b8; font-weight: bold;">미션 진행도</span>
+      <span id="m-prog-lbl" style="color: #fbbf24; font-weight: 900;">0 / 2</span>
+    </div>
+    <div class="progress-bar"><div id="m-prog-fill" class="progress-fill" style="width:0%"></div></div>
+    
+    <!-- 미션 1 -->
+    <div class="card">
+      <div style="font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 24px;">📝 문제 1: 2x - 2 = 4 풀이 과정</div>
+      
+      <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 32px; line-height: 2.2;">
+        <div style="flex: 1; text-align: right;">
+          <span class="math-tok tok-x">💎 x</span>
+          <span class="math-tok tok-x">💎 x</span>
+          <span class="math-tok tok-s">🪨 -1</span>
+          <span class="math-tok tok-s">🪨 -1</span>
+        </div>
+        <div style="font-size: 24px; padding: 0 16px; flex-shrink: 0;">⚖️</div>
+        <div style="flex: 1; text-align: left;">
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+        </div>
+      </div>
+      
+      <table class="eq-table">
+        <thead>
+          <tr><th style="width: 50%">상황 (글)</th><th style="width: 50%">식으로 표현</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>단비 점수 2개, 돌멩이 2개 = 풍선 4개</td>
+            <td style="font-family: 'Cambria Math', Georgia, serif; color: #fbbf24; text-align: center; font-size: 18px; font-weight: bold;">2x − 2 = 4</td>
+          </tr>
+          <tr>
+            <td>양쪽에 풍선을 2개씩 달아준다.</td>
+            <td><input id="ma-1" class="eq-input" placeholder="2x - 2 + ? = 4 + ?"></td>
+          </tr>
+          <tr>
+            <td>왼쪽 단비 점수 2개, 오른쪽 풍선 6개 남음</td>
+            <td><input id="ma-2" class="eq-input" placeholder="2x = ?"></td>
+          </tr>
+          <tr>
+            <td>단비 점수 하나를 위해 양쪽을 반(÷2)으로 줄임</td>
+            <td><input id="ma-3" class="eq-input" placeholder="x = ?"></td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div style="margin-top: 20px; display: flex; gap: 12px;">
+        <button class="btn-gold" onclick="checkMissionA()">채점하기</button>
+        <button class="btn-out" onclick="showAnswerA()">정답 보기</button>
+      </div>
+      <div id="ma-result" class="feedback"></div>
+    </div>
+    
+    <!-- 미션 2 -->
+    <div class="card">
+      <div style="font-size: 18px; font-weight: 800; color: #fbbf24; margin-bottom: 24px;">📝 문제 2: 스스로 식 세우기</div>
+      
+      <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 32px; line-height: 2.2;">
+        <div style="flex: 1; text-align: right;">
+          <span class="math-tok tok-x">💎 x</span>
+          <span class="math-tok tok-x">💎 x</span>
+          <span class="math-tok tok-x">💎 x</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+        </div>
+        <div style="font-size: 24px; padding: 0 16px; flex-shrink: 0;">⚖️</div>
+        <div style="flex: 1; text-align: left;">
+          <span class="math-tok tok-x">💎 x</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+          <span class="math-tok tok-b">🎈 +1</span>
+        </div>
+      </div>
+      
+      <table class="eq-table">
+        <thead>
+          <tr><th style="width: 50%">상황 설명</th><th style="width: 50%">방정식 풀이</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input class="blank-text" value="점수 3개, 풍선 2개 = 점수 1개, 풍선 6개" disabled style="background: transparent; border: none; text-align: center;"></td>
+            <td><input id="mb-1" class="eq-input" placeholder="처음 방정식"></td>
+          </tr>
+          <tr>
+            <td><input class="blank-text" placeholder="양변에 무엇을 할까요?" id="mb-desc-1"></td>
+            <td><input id="mb-2" class="eq-input" placeholder="식을 적어보세요"></td>
+          </tr>
+          <tr>
+            <td><input class="blank-text" placeholder="그 다음엔 무엇을 할까요?" id="mb-desc-2"></td>
+            <td><input id="mb-3" class="eq-input" placeholder="식을 적어보세요"></td>
+          </tr>
+          <tr>
+            <td><input class="blank-text" placeholder="마지막 단계" id="mb-desc-3"></td>
+            <td><input id="mb-4" class="eq-input" placeholder="최종 x 값"></td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div style="margin-top: 20px; display: flex; gap: 12px;">
+        <button class="btn-gold" onclick="checkMissionB()">채점하기</button>
+        <button class="btn-out" onclick="showAnswerB()">정답 보기</button>
+      </div>
+      <div id="mb-result" class="feedback"></div>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px; display: flex; gap: 16px; justify-content: center;">
+      <button class="btn-out" onclick="goPage('story')">← 이전</button>
+      <button class="btn-gold" onclick="goPage('quiz')">최종 퀴즈 →</button>
+    </div>
+  </div>
+
+  <!-- ══ 퀴즈 ══ -->
+  <div id="pg-quiz" class="pg">
+    <div class="sec-title">최종 관문</div>
+    <div class="sec-sub">등식의 성질, 완벽하게 이해했나요?</div>
+    <div id="quiz-wrap"></div>
+    <div style="text-align: center; margin-top: 32px;">
+      <button id="submit-btn" class="btn-blue" style="padding: 16px 32px; font-size: 18px; margin-bottom: 24px;" onclick="submitData()">선생님께 결과 전송하기 🚀</button>
+      <br>
+      <button class="btn-out" onclick="goPage('mission')">← 미션으로 돌아가기</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 자바스크립트 로직 -->
+<script>
+// 선생님의 실제 구글 스크립트 웹앱 주소 연동 완료!
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx3dHixvaD9-xfItWIArrI9bj8qIovopF3otlH_cc3bLeiNuXc915n-tAMbdGYshyVQlw/exec";
+
+const PAGES = ['intro','lab','concept','story','mission','quiz'];
+
+// HTML 토큰 렌더링 함수
+function getTokHtml(type) {
+  if(type === 'balloon') return `<span class="math-tok tok-b">🎈 +1</span>`;
+  if(type === 'stone') return `<span class="math-tok tok-s">🪨 -1</span>`;
+  if(type === 'x') return `<span class="math-tok tok-x">💎 x</span>`;
+  return '';
+}
+
+let labL=[], labR=[];
+
+// 탭 전환 함수
+function goPage(id) {
+  PAGES.forEach(p => document.getElementById('pg-'+p).classList.toggle('on', p===id));
+  document.querySelectorAll('.nb').forEach((b,i) => b.classList.toggle('on', PAGES[i]===id));
+  if(id === 'lab') renderLab();
+  if(id === 'quiz') renderQuiz();
+  window.scrollTo(0,0);
+}
+
+// 저울 실험실 로직
+function labAdd(t, side) {
+  if(side==='L') labL.push(t); else labR.push(t);
+  renderLab();
+}
+function labReset() { labL=[]; labR=[]; setFb('lab-fb','',''); renderLab(); }
+function removeLabTok(side, idx) {
+  if(side==='L') labL.splice(idx,1); else labR.splice(idx,1);
+  renderLab();
+}
+
+function calcVal(arr) {
+  return arr.reduce((sum, t) => sum + (t==='balloon'?1 : t==='stone'?-1 : 5), 0);
+}
+
+function renderLab() {
+  const wrap = document.getElementById('lab-scale-view');
+  const lv = calcVal(labL), rv = calcVal(labR);
+  const diff = lv - rv;
+  
+  const tilt = Math.max(-20, Math.min(20, -diff * 5));
+  
+  let eL='', eR='';
+  const lxc=labL.filter(t=>t==='x').length, rxc=labR.filter(t=>t==='x').length;
+  const lbc=labL.filter(t=>t==='balloon').length, rbc=labR.filter(t=>t==='balloon').length;
+  const lsc=labL.filter(t=>t==='stone').length, rsc=labR.filter(t=>t==='stone').length;
+  
+  if(lxc) eL += (lxc>1?lxc:'')+'x';
+  if(lbc) eL += (eL?' + ':'') + lbc;
+  if(lsc) eL += (eL?' − ':'−') + lsc;
+  if(!eL) eL = '0';
+  
+  if(rxc) eR += (rxc>1?rxc:'')+'x';
+  if(rbc) eR += (eR?' + ':'') + rbc;
+  if(rsc) eR += (eR?' − ':'−') + rsc;
+  if(!eR) eR = '0';
+
+  const stC = diff===0 ? 'st-balanced' : 'st-tilt';
+  const stT = diff===0 ? '⚖️ 균형 유지 (등식 성립)' : diff>0 ? '↙ 왼쪽이 무거움' : '↘ 오른쪽이 무거움';
+
+  wrap.innerHTML = `
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-family:'Cambria Math',Georgia,serif; font-size:28px; color:#fbbf24; margin-bottom:8px; font-weight:bold;">${eL} = ${eR}</div>
+      <div class="scale-status ${stC}">${stT}</div>
+    </div>
+    
+    <div style="position:relative; width: 100%; max-width: 400px; height: 180px; margin: 0 auto;">
+      <div style="position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:12px; height:120px; background:#475569; border-radius:4px;"></div>
+      <div style="position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:80px; height:16px; background:#334155; border-radius:8px;"></div>
+      <div style="position:absolute; top:40px; left:50%; width:320px; height:8px; background:#fbbf24; transform:translateX(-50%) rotate(${tilt}deg); transform-origin:center; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius:4px; z-index:2;">
+        <div style="position:absolute; left:10px; top:8px; width:2px; height:70px; background:#94a3b8; transform:rotate(${-tilt}deg); transform-origin:top;">
+          <div style="position:absolute; bottom:0; left:-60px; width:122px; height:8px; background:#d97706; border-radius:4px;">
+            <div style="position:absolute; bottom:12px; left:0; width:100%; text-align:center; display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end;">
+               ${labL.map(t=>getTokHtml(t)).join('')}
+            </div>
+          </div>
+        </div>
+        <div style="position:absolute; right:10px; top:8px; width:2px; height:70px; background:#94a3b8; transform:rotate(${-tilt}deg); transform-origin:top;">
+          <div style="position:absolute; bottom:0; left:-60px; width:122px; height:8px; background:#d97706; border-radius:4px;">
+            <div style="position:absolute; bottom:12px; left:0; width:100%; text-align:center; display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end;">
+               ${labR.map(t=>getTokHtml(t)).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position:absolute; top:36px; left:50%; transform:translateX(-50%); width:16px; height:16px; background:#f59e0b; border-radius:50%; z-index:3;"></div>
+    </div>
+    
+    <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:16px; align-items:start; margin-top:24px;">
+      <div class="card-sm" style="padding:16px; min-height:100px;">
+        <div style="font-size:13px; color:#94a3b8; margin-bottom:12px;">왼쪽 (클릭시 제거)</div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:4px;">
+          ${labL.map((t,i)=>`<span style="cursor:pointer" onclick="removeLabTok('L',${i})">${getTokHtml(t)}</span>`).join('') || '<span style="font-size:14px;color:#475569;margin-top:10px;">비어있음</span>'}
+        </div>
+      </div>
+      <div style="font-size:32px; color:#fbbf24; font-weight:bold; padding-top:30px;">=</div>
+      <div class="card-sm" style="padding:16px; min-height:100px;">
+        <div style="font-size:13px; color:#94a3b8; margin-bottom:12px;">오른쪽 (클릭시 제거)</div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:4px;">
+          ${labR.map((t,i)=>`<span style="cursor:pointer" onclick="removeLabTok('R',${i})">${getTokHtml(t)}</span>`).join('') || '<span style="font-size:14px;color:#475569;margin-top:10px;">비어있음</span>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function labApply() {
+  const op = document.getElementById('lab-op').value;
+  const n = parseInt(document.getElementById('lab-num').value) || 1;
+  
+  if(op === '+') { for(let i=0; i<n; i++){ labL.push('balloon'); labR.push('balloon'); } }
+  else if(op === '-') { for(let i=0; i<n; i++){ labL.push('stone'); labR.push('stone'); } }
+  else if(op === '*') {
+    const nl=[], nr=[];
+    for(let i=0; i<n; i++){ nl.push(...labL); nr.push(...labR); }
+    labL=nl; labR=nr;
+  }
+  else if(op === '/') {
+    labL = labL.filter((_,i) => i%n === 0);
+    labR = labR.filter((_,i) => i%n === 0);
+  }
+  
+  const opTxt = {'+':'덧셈', '-':'뺄셈', '*':'곱셈', '/':'나눗셈'}[op];
+  setFb('lab-fb', 'ok', `${opTxt} 성질 적용 완료! 양변에 같은 조작을 했으므로 등식의 균형이 유지됩니다.`);
+  renderLab();
+}
+
+function setFb(id, type, msg) {
+  const el = document.getElementById(id);
+  if(!msg) { el.style.display='none'; return; }
+  el.className = 'feedback ' + (type==='ok' ? 'fb-ok' : type==='ng' ? 'fb-ng' : 'fb-tip');
+  el.innerHTML = msg;
+  el.style.display = 'block';
+}
+
+function checkDevilIdea() {
+  const v = document.getElementById('devil-idea').value.trim();
+  if(v.length < 2) {
+    setFb('devil-result', 'ng', '❌ 악마의 아이디어를 조금 더 구체적으로 적어보세요!');
+  } else {
+    setFb('devil-result', 'tip', '✏️ 좋은 시도입니다! 학생들의 다양한 아이디어를 천사의 말과 연결해보세요.');
+  }
+}
+
+function checkBlanks() {
+  const sc = document.getElementById('blank-score').value.trim();
+  const ds = document.getElementById('blank-dest').value.trim();
+  if(sc === '5' && (ds.includes('천국') || ds.includes('천'))) {
+    setFb('blank-result', 'ok', '🎉 완벽합니다! x - 2 = 3 의 양변에 +2를 하면 x = 5가 됩니다. 단비는 천국으로 가네요!');
+  } else if (sc === '5') {
+    setFb('blank-result', 'tip', '점수는 맞았어요! 양수면 천국일까요 지옥일까요?');
+  } else {
+    setFb('blank-result', 'ng', '❌ 틀렸습니다. 힌트: x - 2 = 3 의 양변에 2를 더해보세요. 3 + 2 = ?');
+  }
+}
+
+// 미션 로직
+let mDone = {A:false, B:false};
+function updateMProg() {
+  const done = Object.values(mDone).filter(Boolean).length;
+  document.getElementById('m-prog-lbl').textContent = done + ' / 2';
+  document.getElementById('m-prog-fill').style.width = (done/2*100) + '%';
+}
+function norm(s) { return s.replace(/\s/g,''); }
+
+function checkMissionA() {
+  const v1 = norm(document.getElementById('ma-1').value);
+  const v2 = norm(document.getElementById('ma-2').value);
+  const v3 = norm(document.getElementById('ma-3').value);
+  
+  const ok1 = v1.includes('2x-2+2=4+2') || v1.includes('2x=6');
+  const ok2 = v2.includes('2x=6');
+  const ok3 = v3.includes('x=3') || v3 === '3';
+  
+  if((ok1 || v1!=='') && ok2 && ok3) {
+    setFb('ma-result', 'ok', '✅ 훌륭합니다! 덧셈과 나눗셈 성질을 정확히 이용했어요.');
+    mDone.A = true; updateMProg();
+  } else {
+    setFb('ma-result', 'ng', '❌ 식을 다시 확인해보세요. 양변에 2를 더하고, 마지막엔 2로 나누어야 합니다.');
+  }
+}
+function showAnswerA() {
+  document.getElementById('ma-1').value = '2x - 2 + 2 = 4 + 2';
+  document.getElementById('ma-2').value = '2x = 6';
+  document.getElementById('ma-3').value = 'x = 3';
+  setFb('ma-result', 'tip', '모범 답안이 입력되었습니다.');
+}
+
+function checkMissionB() {
+  const v1 = norm(document.getElementById('mb-1').value);
+  const v4 = norm(document.getElementById('mb-4').value); 
+  
+  if((v1.includes('3x+2=x+6')) && (v4.includes('x=2') || v4 === '2')) {
+    setFb('mb-result', 'ok', '✅ 대단해요! 과정을 세분화해서 기초부터 차근차근 이해하기 완벽한 풀이입니다!');
+    mDone.B = true; updateMProg();
+  } else {
+    setFb('mb-result', 'ng', '❌ 첫 식은 3x + 2 = x + 6 입니다. 양변에서 x를 먼저 빼고, 그 다음 2를 빼보세요.');
+  }
+}
+function showAnswerB() {
+  document.getElementById('mb-1').value = '3x + 2 = x + 6';
+  document.getElementById('mb-desc-1').value = '양변에서 x를 뺀다';
+  document.getElementById('mb-2').value = '2x + 2 = 6';
+  document.getElementById('mb-desc-2').value = '양변에서 2를 뺀다';
+  document.getElementById('mb-3').value = '2x = 4';
+  document.getElementById('mb-desc-3').value = '양변을 2로 나눈다';
+  document.getElementById('mb-4').value = 'x = 2';
+  setFb('mb-result', 'tip', '모범 답안이 입력되었습니다.');
+}
+
+// 퀴즈 로직 (난이도 상향 적용)
+const QUIZZES = [
+  { q: '등식의 성질에 대한 설명으로 올바른 것은?', choices: ['한쪽 변에만 숫자를 더해도 등식이 성립한다.', '양변에 같은 수를 더하거나 빼도 등식은 성립한다.', '방정식을 풀 때 등식의 성질은 무시해도 된다.', '양변을 0으로 나누어도 등식이 성립한다.'], ans: 1, exp: '등식의 성질: 양변에 같은 수를 더하거나, 빼거나, 곱하거나, 0이 아닌 수로 나누어도 등식은 성립합니다.' },
+  { q: 'x - 5 = 10 을 풀기 위해 적용해야 할 가장 적절한 성질은?', choices: ['양변에 5를 더한다.', '양변에서 5를 뺀다.', '양변에 10을 더한다.', '양변을 5로 나눈다.'], ans: 0, exp: '덧셈의 성질: 양변에 5를 더하면 x - 5 + 5 = 10 + 5가 되어 x = 15가 됩니다.' },
+  { q: '3x - 4 = 11 의 해를 구하세요.', choices: ['x = 3', 'x = 5', 'x = 7', 'x = 15'], ans: 1, exp: '덧셈과 나눗셈의 성질: 양변에 4를 더하면 3x = 15, 그 다음 양변을 3으로 나누면 x = 5 가 됩니다.' }
+];
+
+let qAns = {};
+function renderQuiz() {
+  const wrap = document.getElementById('quiz-wrap');
+  let html = '';
+  let correct = 0;
+  let doneCount = 0;
+
+  QUIZZES.forEach((q, qi) => {
+    if(qAns[qi] !== undefined) doneCount++;
+    if(qAns[qi] === q.ans) correct++;
+    
+    html += `<div class="card" style="margin-bottom:16px;">
+      <div style="font-size:16px; font-weight:700; color:#fbbf24; margin-bottom:12px;">Q${qi+1}. ${q.q}</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">`;
+      
+    q.choices.forEach((c, ci) => {
+      const isSelected = qAns[qi] === ci;
+      const isCorrect = ci === q.ans;
+      const showAnswer = qAns[qi] !== undefined;
+      
+      let bg = '#0b0f19', border = '#334155', color = '#e2e8f0';
+      if(showAnswer) {
+        if(isSelected && isCorrect) { bg = 'rgba(22,101,52,0.3)'; border = '#4ade80'; color = '#4ade80'; }
+        else if(isSelected && !isCorrect) { bg = 'rgba(153,27,27,0.3)'; border = '#f87171'; color = '#f87171'; }
+        else if(isCorrect) { border = '#fbbf24'; color = '#fbbf24'; } 
+      }
+      
+      html += `<button onclick="doQuiz(${qi}, ${ci})" style="background:${bg}; border:1px solid ${border}; color:${color}; padding:14px; border-radius:8px; text-align:left; cursor:pointer; font-size:15px; font-weight:bold; transition:all 0.2s;" ${showAnswer?'disabled':''}>
+        ${ci+1}) ${c}
+      </button>`;
+    });
+    
+    html += `</div>`;
+    if(qAns[qi] !== undefined) {
+      const ok = qAns[qi] === q.ans;
+      html += `<div class="feedback ${ok?'fb-ok':'fb-ng'}" style="margin-top:12px; display:block;">
+        ${ok?'✅ 정답!':'❌ 오답.'} ${q.exp}
+      </div>`;
+    }
+    html += `</div>`;
+  });
+
+  if(doneCount === QUIZZES.length) {
+    html = `<div class="card" style="text-align:center; background:rgba(251,191,36,0.1); border-color:#fbbf24;">
+      <div style="font-size:48px; margin-bottom:16px;">🏆</div>
+      <div style="font-size:24px; font-weight:800; color:#fbbf24; margin-bottom:8px;">최종 점수: ${correct} / ${QUIZZES.length}</div>
+      <div style="color:#e2e8f0; font-size:16px;">${correct===QUIZZES.length?'완벽합니다! 모든 성질을 이해하셨네요!':'수고하셨습니다. 틀린 문제는 해설을 다시 읽어보세요.'}</div>
+      <button class="btn-out" style="margin-top:24px;" onclick="qAns={}; renderQuiz();">다시 풀기</button>
+    </div>` + html;
+  }
+
+  wrap.innerHTML = html;
+}
+
+function doQuiz(qi, ci) {
+  if(qAns[qi] !== undefined) return;
+  qAns[qi] = ci;
+  renderQuiz();
+}
+
+// 구글 시트 데이터 전송 함수
+function submitData() {
+  const name = document.getElementById('student-name').value.trim();
+  
+  if (!name) {
+    alert("도입부 화면에서 학번과 이름을 먼저 입력해주세요!");
+    goPage('intro');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.innerText = "전송 중...";
+  btn.disabled = true;
+
+  const data = {
+    name: name,
+    mission1: mDone.A ? "O" : "X",
+    mission2: mDone.B ? "O" : "X",
+    quizScore: Object.values(qAns).filter((ans, i) => ans === QUIZZES[i].ans).length,
+    q1_ans: qAns[0] !== undefined ? (qAns[0] + 1) + "번" : "미응답",
+    q2_ans: qAns[1] !== undefined ? (qAns[1] + 1) + "번" : "미응답",
+    q3_ans: qAns[2] !== undefined ? (qAns[2] + 1) + "번" : "미응답"
+  };
+
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(data)
+  })
+  .then(res => {
+    alert("성공적으로 제출되었습니다! 🎉");
+    btn.innerText = "제출 완료 ✅";
+  })
+  .catch(e => {
+    alert("제출에 실패했습니다. 다시 시도해주세요.");
+    btn.innerText = "선생님께 결과 전송하기 🚀";
+    btn.disabled = false;
+  });
+}
+
+// 초기화
+renderLab();
+</script>
+</body>
+</html>
